@@ -4,3 +4,4 @@ pytesseract
 pillow
 pandas
 ollama
+google-genai

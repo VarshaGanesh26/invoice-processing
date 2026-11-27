@@ -1,12 +1,13 @@
 
 import ollama
 import json
+import os
 
 
 def extract_invoice_fields_with_llm(text):
 
     prompt = f"""
-    Extract the following fields from this invoice text:
+    Extract these fields from the invoice:
 
     - invoice_number
     - invoice_date
@@ -18,33 +19,59 @@ def extract_invoice_fields_with_llm(text):
     - currency
 
     Rules:
-    - Return only information present in the invoice.
+    - Extract only information present in the invoice.
     - Use null for missing fields.
     - Return amounts as numbers, not strings.
     - Do not calculate or guess missing values.
-    - If the invoice contains ₹, identify the currency as INR.
-    - If it contains $, identify the currency as USD.
-    - If it contains €, identify the currency as EUR.
-    - Never guess or infer the currency.
-    - Do not infer currency from the vendor name, GSTIN, country, or tax type.
-    - Only extract currency if an explicit currency code or symbol appears in the invoice.
-    - If currency is not explicitly mentioned, return null.    - If it contains £, identify the currency as GBP.
-    - If an explicit currency code is present, use that code.
+    - If ₹ appears, use INR.
+    - If $ appears, use USD.
+    - If € appears, use EUR.
+    - If £ appears, use GBP.
+    - If an explicit currency code appears, use that code.
+    - Never infer currency from vendor name, GSTIN, country or tax type.
+    - If currency is not explicitly mentioned, return null.
+
     Invoice text:
     {text}
     """
 
-    response = ollama.chat(
-        model="qwen2.5:3b",
-        messages=[
-            {
-                "role": "user",
-                "content": prompt
-            }
-        ],
-        format="json"
-    )
+    provider = os.getenv("LLM_PROVIDER", "ollama").lower()
 
-    invoice = json.loads(response["message"]["content"])
+    if provider == "gemini":
+
+        from google import genai
+
+        api_key = os.getenv("GEMINI_API_KEY")
+
+        if not api_key:
+            raise ValueError("GEMINI_API_KEY is not configured.")
+
+        client = genai.Client(api_key=api_key)
+
+        response = client.models.generate_content(
+            model="gemini-3.8-flash",
+            contents=prompt,
+            config={
+                "response_mime_type": "application/json"
+            }
+        )
+
+        invoice = json.loads(response.text)
+
+    else:
+
+        response = ollama.chat(
+            model="qwen2.5:3b",
+            messages=[
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ],
+            format="json"
+        )
+
+        invoice = json.loads(response["message"]["content"])
 
     return invoice
+

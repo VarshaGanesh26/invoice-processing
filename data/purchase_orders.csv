@@ -1,0 +1,7 @@
+
+po_number,vendor_name,vendor_id,po_amount,currency,status
+PO001,ABC Technologies,V001,50000,INR,Approved
+PO002,Global Supplies,V002,75000,INR,Approved
+PO003,Tech Solutions,V003,120000,INR,Approved
+PO004,Office Mart,V004,25000,INR,Approved
+PO005,Digital Systems,V005,95000,INR,Closed

@@ -2,7 +2,7 @@
 import ollama
 import json
 import os
-
+import streamlit as st
 
 def extract_invoice_fields_with_llm(text):
 
@@ -35,13 +35,15 @@ def extract_invoice_fields_with_llm(text):
     {text}
     """
 
-    provider = os.getenv("LLM_PROVIDER", "ollama").lower()
-
+    provider = os.getenv(
+        "LLM_PROVIDER",
+        st.secrets.get("LLM_PROVIDER", "gemini")
+    ).lower()
     if provider == "gemini":
 
         from google import genai
 
-        api_key = os.getenv("GEMINI_API_KEY")
+        api_key = os.getenv("GEMINI_API_KEY", st.secrets.get("GEMINI_API_KEY", ""))
 
         if not api_key:
             raise ValueError("GEMINI_API_KEY is not configured.")
